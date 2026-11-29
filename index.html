@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080a10">
 <title>VIDYAVERSE</title>
 <style>
@@ -342,26 +342,25 @@ window.addEventListener('message',function(e){
     if(s.height||s.top||s.bottom||s.transition){s.transition='none';s.top='';s.height='';s.bottom='';}
     curT=0;curH=window.innerHeight;
   }
-  var syncT=0;
   function sync(){
     if(document.documentElement.classList.contains('vv-mv'))return;
     if(vv){
-      /* JS slide sirf tab jab keyboard upar se overlay hota hai (resize nahi) */
       var kb=(window.innerHeight-vv.height)>120&&vv.scale<=1.02;
       if(kb)go(vv.offsetTop,vv.height);else reset();
     }else reset();
   }
-  /* keyboard khulte hi visualViewport 'resize' aur window 'resize' events alag-alag time par aate hain
-     (khaaskar Android par) - isse beech mein ek pal ke liye JS "kb" samajh kar go() chala deta tha
-     aur turant hi window resize aane par reset() wapas snap kar deta tha. Is jhatke mein iframe ka
-     apna dark background (#040405) ek frame ke liye dikh jaata tha - wahi black box glitch.
-     Yahi race sirf keyboard khulte waqt nahi, baad mein type karte waqt bhi bar-bar ho sakta hai -
-     kyunki Gboard jaisa keyboard apna suggestion/toolbar strip ki height type karte hue khud
-     badalta rehta hai, aur har baar ek naya visualViewport resize event fire hota hai.
-     Fix: har resize/scroll event ko ek thodi badi (160ms) window mein debounce karke ek hi
-     faisla lo - isse khulte waqt aur typing ke dauran, dono mein wahi go()-phir-turant-reset()
-     wala race nahi hoga. */
-  function sync_(){clearTimeout(syncT);syncT=setTimeout(sync,160)}
+  /* PEHLE black-box glitch ka asli kaaran: viewport meta mein "interactive-widget=resizes-content"
+     tha, jiski wajah se SOME browsers apna khud ka native resize bhi karte the - usi waqt ye JS bhi
+     apna slide chalata tha. Do alag mechanism ek hi iframe ko ek saath resize/position karne ki
+     koshish karte the, aur jab bhi dono ka hisaab thoda bhi mismatch hota (chahe top par ho ya
+     bottom par), beech mein iframe ka apna dark background (#040405) ek frame ke liye dikh jaata -
+     wahi black flash, kabhi upar se kabhi neeche se. Debounce badhana sirf uss race ko lamba kar
+     raha tha, hata nahi raha tha.
+     Fix: upar meta tag se "interactive-widget=resizes-content" hata diya hai - ab browser khud
+     kabhi resize nahi karega, sirf ye JS (visualViewport ke through) karega. Ek hi mechanism bacha,
+     to koi do-tarfa race nahi, isliye ab chhota debounce bhi kaafi hai. */
+  var raf=0;
+  function sync_(){cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)}
   if(vv){vv.addEventListener('resize',sync_);vv.addEventListener('scroll',sync_)}
   window.addEventListener('resize',sync_);
 })();
@@ -408,6 +407,8 @@ if(LOCKED){ /* password screen comes first; the intro starts only after unlockin
   transition:width .6s cubic-bezier(.32,1.3,.4,1),height .6s cubic-bezier(.32,1.3,.4,1),border-radius .6s cubic-bezier(.32,1.3,.4,1),opacity .25s ease,transform .5s cubic-bezier(.32,1.3,.4,1);will-change:width,height,transform}
 #vvIsl.in{opacity:1;transform:none}
 #vvIsl.open{width:var(--vvw,220px);height:var(--vvh,58px);border-radius:var(--vvr,29px)}
+/* gayab hone se pehle: pill wapas chhoti shakal mein aakar, phir ek bindu (camera-hole jaisa) mein simat kar gayab ho - seedhe fade nahi */
+#vvIsl.out{width:14px;height:14px;border-radius:50%;opacity:0;transition:width .42s cubic-bezier(.4,0,.2,1),height .42s cubic-bezier(.4,0,.2,1),border-radius .42s cubic-bezier(.4,0,.2,1),opacity .3s ease .1s}
 #vvIsl .t,#vvIsl .c{max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;filter:blur(7px);transform:scale(.9);transition:opacity .28s ease,filter .28s ease,transform .28s ease}
 #vvIsl.open .t,#vvIsl.open .c{opacity:1;filter:none;transform:none;transition-duration:.4s;transition-delay:.2s}
 #vvIsl .t{font-weight:800;font-size:13px;letter-spacing:.07em}
@@ -437,18 +438,22 @@ if(LOCKED){ /* password screen comes first; the intro starts only after unlockin
     el.classList.add('in');
     after(90,function(){el.classList.add('open')});
     after(4900,function(){el.classList.remove('open')});
-    after(5600,function(){el.classList.remove('in')});
+    after(5550,function(){el.classList.add('out')});
+    after(6000,function(){el.classList.remove('in');el.classList.remove('out')});
   }
   window.vvIsland=show;
   window.addEventListener('message',function(e){
     var d=e.data;
     if(!d||typeof d!=='object'||d.vv!=='island')return;
     var f=document.getElementById('f2');if(f&&e.source!==f.contentWindow)return;
-    var tier=String(d.tier||'').toUpperCase().slice(0,8),code=String(d.code||'').toUpperCase().slice(0,24),k=d.kind,title='';
+    var tier=String(d.tier||'').toUpperCase().slice(0,8),code=String(d.code||'').toUpperCase().slice(0,24),k=d.kind,n=String(d.n||'').slice(0,4),title='';
     if(k==='off')title='DEACTIVATED '+tier;
     else if(k==='on')title='ACTIVATED '+tier;
     else if(k==='moved')title=tier+' USED ON ANOTHER PHONE';
     else if(k==='gone')title='CODE REMOVED';
+    /* streak wala alag purana banner ab yahan se dikhega - PREMIUM app se bas itna message bhejna hai:
+       parent.postMessage({vv:'island',kind:'streak',n:'7'},'*')  (n = current streak count) */
+    else if(k==='streak')title='\u{1F525} STREAK INCREASED TO '+n;
     else return;
     show(title.trim(),code);
   });
