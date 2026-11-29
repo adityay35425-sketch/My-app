@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
+<script>
+/* Anti auto-redirect: andar wali movie site poore page ko khud kisi ad par na le jaye.
+   Sirf hamare apne (Telegram) navigation ke liye window.vvAllowNav() chalta hai. */
+(function(){var ok=false;
+window.vvAllowNav=function(){ok=true;setTimeout(function(){ok=false},4000)};
+window.addEventListener('beforeunload',function(e){if(ok)return;e.preventDefault();e.returnValue=''});
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080a10">
 <title>VIDYAVERSE</title>
@@ -115,7 +124,7 @@ html.vv-mv,html.vv-mv body{overscroll-behavior:none;background:#080a10!important
   <div id="vvMoviesSlot">
 <div id="vvmSplash"></div><div id="vvmTop"></div>
 <!-- ============ MOVIES CODE ============ -->
-<iframe id="vvm-redirect-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" style="border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+<iframe id="vvm-redirect-frame" style="border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 <script>
 (function(){
   // ===== MOVIES SERVERS: har server ka link yahan daalo. Jisme link hoga uska dot green, khaali wale ka red =====
@@ -270,7 +279,7 @@ function bind(){
     /* 2nd tap (Contact Admin): Telegram par bhejo */
     var u='https://t.me/'+String(TG_USERNAME).replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),w=null;
     try{w=window.open(u,'_blank');if(w)w.opener=null}catch(x){}
-    if(!w)setTimeout(function(){location.href=u},60);
+    if(!w)setTimeout(function(){try{window.vvAllowNav()}catch(x){}location.href=u},60);
     if(typeof window.VV_PAY==='function')window.VV_PAY(upg?'Max':sel.plan,upg?upgPrice():sel.price,upg);
     close();
     try{document.getElementById('f2').contentWindow.postMessage(upg?'vv-upgrade-go':'vv-pay-go','*')}catch(x){}
