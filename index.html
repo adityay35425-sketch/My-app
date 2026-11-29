@@ -312,6 +312,8 @@ window.addEventListener('popstate',function(e){
   if(document.documentElement.classList.contains('vv-mv')&&!(e.state&&e.state.vvm)){vvmPushed=false;closeMovies()}
 });
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#vvmTg'))vvmBack()});
+/* Android back (APK): MainActivity yahan poochta hai - Movies khula ho to site ke andar step-by-step back, warna false */
+window.vvAndroidBack=function(){if(document.documentElement.classList.contains('vv-mv')){vvmBack();return true}return false};
 function closeMovies(){var m=document.getElementById('vvMovies');m.classList.remove('on');m.setAttribute('aria-hidden','true');document.documentElement.classList.remove('vv-mv');if(window.vvMoviesKb)window.vvMoviesKb(false);m.style.top='';m.style.height='';m.style.bottom=''}
 
 /* Movies keyboard: browser khud (native) resize karta hai, JS se koi height/offset change nahi -> lag/pink patti nahi */
