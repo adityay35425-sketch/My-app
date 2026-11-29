@@ -97,4 +97,72 @@ jobs:
               w.setStatusBarColor(Color.TRANSPARENT);
               w.setNavigationBarColor(Color.TRANSPARENT);
               if (Build.VERSION.SDK_INT >= 28) {
-                w.getAttributes().layoutInDispla
+                w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+              }
+              WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+              c.hide(WindowInsetsCompat.Type.systemBars());
+              c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+
+              w.setBackgroundDrawable(new ColorDrawable(Color.parseColor("$BG_COLOR")));
+              final View content = findViewById(android.R.id.content);
+              final int[] imeBottom = new int[]{0};
+              final boolean[] animating = new boolean[]{false};
+              ViewCompat.setOnApplyWindowInsetsListener(w.getDecorView(), new androidx.core.view.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
+                  Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+                  imeBottom[0] = ime.bottom;
+                  if (!animating[0]) content.setPadding(0, 0, 0, ime.bottom);
+                  return insets;
+                }
+              });
+              ViewCompat.setWindowInsetsAnimationCallback(w.getDecorView(), new WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                @Override
+                public void onPrepare(WindowInsetsAnimationCompat anim) {
+                  if ((anim.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) animating[0] = true;
+                }
+                @Override
+                public WindowInsetsCompat onProgress(WindowInsetsCompat insets, List<WindowInsetsAnimationCompat> running) {
+                  if (animating[0]) content.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
+                  return insets;
+                }
+                @Override
+                public void onEnd(WindowInsetsAnimationCompat anim) {
+                  if ((anim.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) {
+                    animating[0] = false;
+                    content.setPadding(0, 0, 0, imeBottom[0]);
+                  }
+                }
+              });
+
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  final OnBackPressedCallback self = this;
+                  final WebView wv = getBridge().getWebView();
+                  wv.evaluateJavascript("(function(){try{return window.vvAndroidBack?window.vvAndroidBack():false}catch(e){return false}})()", new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String v) {
+                      if ("true".equals(v)) return;
+                      if (wv.canGoBack()) {
+                        wv.goBack();
+                      } else {
+                        self.setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                      }
+                    }
+                  });
+                }
+              });
+            }
+          }
+          EOF
+          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
+          npx capacitor-assets generate --android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
