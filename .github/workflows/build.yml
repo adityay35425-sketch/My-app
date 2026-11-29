@@ -71,6 +71,11 @@ jobs:
           cat > "$JDIR/MainActivity.java" <<EOF
           package $APP_ID;
           import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
+          import android.view.View;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
           import android.os.Build;
           import android.os.Bundle;
           import android.view.Window;
@@ -79,7 +84,6 @@ jobs:
           import android.webkit.WebView;
           import androidx.activity.OnBackPressedCallback;
           import androidx.core.view.WindowCompat;
-          import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
           public class MainActivity extends BridgeActivity {
@@ -96,6 +100,19 @@ jobs:
               WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
               c.hide(WindowInsetsCompat.Type.systemBars());
               c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+
+              /* Keyboard fix: window ka background app jaisa (pink/kala patch nahi), aur keyboard ki height
+                 ek hi jagah (yahan) se content ke neeche padding banke lagti hai - JS ke saath takraav nahi */
+              w.setBackgroundDrawable(new ColorDrawable(Color.parseColor("$BG_COLOR")));
+              final View content = findViewById(android.R.id.content);
+              ViewCompat.setOnApplyWindowInsetsListener(w.getDecorView(), new androidx.core.view.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
+                  Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+                  content.setPadding(0, 0, 0, ime.bottom);
+                  return insets;
+                }
+              });
 
               /* Back button: pehle page (index.html) se poochho - Movies khula ho to site ke andar step-by-step back.
                  Page ne handle nahi kiya to WebView history, aur wo bhi na ho to app band. */
