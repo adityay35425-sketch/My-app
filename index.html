@@ -62,9 +62,11 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#040405
 #vvMovies,#vvMoviesSlot{overscroll-behavior:none;overflow:hidden;background:#080a10}
 #vvMovies{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 html.vv-mv,html.vv-mv body{overscroll-behavior:none;overflow:hidden}
-#vvMovies{--vvm-crop:0px;--vvm-back:30px}
+/* --vvm-crop: site ko itna (px) upar khiskao taaki upar ki loading line kat jaye */
+#vvMovies{--vvm-crop:5px;--vvm-back:30px}
 /* site ka upar ka hissa ab nahi katega: frame notch/status area ke NEECHE se shuru hota hai (pehle 4px upar khiska tha aur upar ki patti ke neeche chhup jaata tha) */
-#vvMoviesSlot #vvm-redirect-frame{top:calc(env(safe-area-inset-top,0px) - var(--vvm-crop));height:calc(100% - env(safe-area-inset-top,0px) + var(--vvm-crop))}
+#vvMoviesSlot #vvm-redirect-frame{top:calc(0px - var(--vvm-crop));height:calc(100% + var(--vvm-crop))}
+#vvmTop{display:none!important}
 /* ===== MOVIES SERVER LIST (app ke Server page jaisa) ===== */
 #vvmList{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#fbfbfd 0%,#f3f4f8 45%,#eceef4 100%);color:#1e293b}
 #vvMovies.lst #vvmList{display:flex}
@@ -84,9 +86,9 @@ html.vv-mv,html.vv-mv body{overscroll-behavior:none;overflow:hidden}
 #vvmSplash{position:absolute;inset:0;z-index:3;background:#080a10;opacity:1;transition:opacity .45s ease;pointer-events:auto}#vvmSplash.off{opacity:0;pointer-events:none}
 #vvm-redirect-frame{opacity:0;transition:opacity .35s ease}#vvm-redirect-frame.rdy{opacity:1}
 html.vv-mv,html.vv-mv body{overscroll-behavior:none;background:#080a10!important}
-#vvMovies{--vvm-bx:42px;--vvm-by:65.5px;--vvm-bs:34px}
+#vvMovies{--vvm-bx:37.5px;--vvm-by:34.5px;--vvm-bs:31px}
 /* liquid glass back button: server ke logo ke upar, usi size mein */
-#vvmTg{position:absolute;left:calc(var(--vvm-bx) - var(--vvm-bs)/2);top:calc(var(--vvm-by) - var(--vvm-bs)/2);z-index:5;width:var(--vvm-bs);height:var(--vvm-bs);box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;color:#fff;cursor:pointer;outline:none;overflow:hidden;
+#vvmTg{position:absolute;left:calc(var(--vvm-bx) - var(--vvm-bs)/2);top:calc(var(--vvm-by) - var(--vvm-bs)/2 - var(--vvm-crop));z-index:5;width:var(--vvm-bs);height:var(--vvm-bs);box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;color:#fff;cursor:pointer;outline:none;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.04) 50%,rgba(255,255,255,.10) 100%),rgba(8,10,16,.9);
   border:1px solid rgba(255,255,255,.26);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -6px 10px rgba(255,255,255,.05),0 3px 10px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
@@ -117,10 +119,10 @@ html.vv-mv,html.vv-mv body{overscroll-behavior:none;background:#080a10!important
 <script>
 (function(){
   // ===== MOVIES SERVERS: har server ka link yahan daalo. Jisme link hoga uska dot green, khaali wale ka red =====
-  // back: { x, y, size } = back button ka CENTER (screen ke left/top se px) aur uska size (px). Server ke logo ke upar baithta hai.
+  // back: { x, y, size } = back button ka CENTER (site ke left/top se px) aur uska size (px). Server ke logo ke upar baithta hai.
   var MOVIE_SERVERS = [
-    { name: "Server 1", url: "https://og-vibestream.ai.studio/", back: { x: 42, y: 65.5, size: 34 } },
-    { name: "Server 2", url: "https://fli.cx/", back: { x: 34.5, y: 54, size: 32 } }   // <-- Server 2 ka link yahan paste karo, jaise: "https://example.com"
+    { name: "Server 1", url: "https://og-vibestream.ai.studio/", back: { x: 37.5, y: 34.5, size: 31 } },
+    { name: "Server 2", url: "https://fli.cx/", back: { x: 30.8, y: 24.6, size: 36 } }   // <-- Server 2 ka link yahan paste karo, jaise: "https://example.com"
   ];
   // =================================================================================================
 
