@@ -66,6 +66,7 @@ jobs:
           {"appId":"$APP_ID","appName":"$APP_NAME","webDir":"www","backgroundColor":"$BG_COLOR","android":{"backgroundColor":"$BG_COLOR"},"server":{"url":"$APP_URL","errorPath":"offline.html"}}
           EOF
           npx cap add android
+          sed -i '/<manifest/a\    <uses-permission android:name="android.permission.RECORD_AUDIO" />' android/app/src/main/AndroidManifest.xml
           JDIR="android/app/src/main/java/$(echo $APP_ID | tr . /)"
           mkdir -p "$JDIR"
           cat > "$JDIR/MainActivity.java" <<EOF
